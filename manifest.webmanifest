@@ -1,0 +1,21 @@
+{
+  "name": "ATLANT ID",
+  "short_name": "ATLANT ID",
+  "description": "Центральная платформа авторизации, профиля и дизайна экосистемы ATLANT 1.0",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

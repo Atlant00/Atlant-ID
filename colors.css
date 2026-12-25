@@ -1,0 +1,72 @@
+:root {
+  color-scheme: dark;
+
+  --atl-bg-void: #000000;
+  --atl-bg-base: #050608;
+  --atl-bg-elevated: #0b0d11;
+  --atl-bg-ambient-1: rgba(34, 39, 48, 0.42);
+  --atl-bg-ambient-2: rgba(20, 24, 30, 0.36);
+  --atl-bg-ambient-3: rgba(54, 62, 74, 0.18);
+
+  --atl-glass-bg: rgba(255, 255, 255, 0.045);
+  --atl-glass-bg-hover: rgba(255, 255, 255, 0.075);
+  --atl-glass-bg-active: rgba(255, 255, 255, 0.105);
+  --atl-glass-bg-elevated: rgba(18, 20, 26, 0.72);
+  --atl-glass-bg-hero: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.11) 0%,
+    rgba(232, 238, 245, 0.04) 45%,
+    rgba(10, 12, 16, 0.72) 100%
+  );
+  --atl-glass-bg-lite: rgba(16, 18, 23, 0.94);
+  --atl-glass-bg-sheet: rgba(12, 14, 18, 0.86);
+  --atl-backdrop-scrim: rgba(0, 0, 0, 0.68);
+
+  --atl-border-subtle: rgba(255, 255, 255, 0.08);
+  --atl-border-default: rgba(255, 255, 255, 0.13);
+  --atl-border-strong: rgba(232, 238, 245, 0.26);
+  --atl-border-gradient: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(232, 238, 245, 0.1) 38%,
+    rgba(255, 255, 255, 0.03) 100%
+  );
+  --atl-border-gradient-hero: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.42) 0%,
+    rgba(232, 238, 245, 0.14) 42%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  --atl-specular-top: rgba(255, 255, 255, 0.18);
+  --atl-specular-inner: rgba(232, 238, 245, 0.07);
+
+  --atl-accent: #e8eef5;
+  --atl-accent-pure: #ffffff;
+  --atl-accent-soft: rgba(232, 238, 245, 0.16);
+  --atl-accent-glow: rgba(232, 238, 245, 0.28);
+  --atl-accent-glow-strong: rgba(255, 255, 255, 0.44);
+  --atl-accent-ink: #07080a;
+
+  --atl-text-primary: #f4f7fa;
+  --atl-text-secondary: rgba(232, 238, 245, 0.72);
+  --atl-text-tertiary: rgba(232, 238, 245, 0.46);
+  --atl-text-disabled: rgba(232, 238, 245, 0.26);
+  --atl-text-inverse: #050608;
+
+  --atl-semantic-income: #4e9e77;
+  --atl-semantic-income-soft: rgba(78, 158, 119, 0.12);
+  --atl-semantic-income-border: rgba(78, 158, 119, 0.28);
+
+  --atl-semantic-expense: #b85d66;
+  --atl-semantic-expense-soft: rgba(184, 93, 102, 0.12);
+  --atl-semantic-expense-border: rgba(184, 93, 102, 0.28);
+
+  --atl-semantic-savings: #b59a5b;
+  --atl-semantic-savings-soft: rgba(181, 154, 91, 0.12);
+  --atl-semantic-savings-border: rgba(181, 154, 91, 0.28);
+
+  --atl-sync-ok: #4e9e77;
+  --atl-sync-pending: #b59a5b;
+  --atl-sync-offline: rgba(232, 238, 245, 0.42);
+  --atl-sync-error: #b85d66;
+}

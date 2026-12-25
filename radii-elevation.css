@@ -1,0 +1,38 @@
+:root {
+  --atl-radius-xs: 8px;
+  --atl-radius-sm: 12px;
+  --atl-radius-md: 18px;
+  --atl-radius-lg: 24px;
+  --atl-radius-xl: 30px;
+  --atl-radius-pill: 9999px;
+
+  --atl-blur-sm: 12px;
+  --atl-blur-md: 20px;
+  --atl-blur-lg: 28px;
+  --atl-blur-xl: 40px;
+
+  --atl-shadow-glass:
+    inset 0 1px 0 0 var(--atl-specular-top),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.03),
+    0 12px 32px -12px rgba(0, 0, 0, 0.72);
+
+  --atl-shadow-hero:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.04),
+    0 18px 44px -16px rgba(0, 0, 0, 0.85),
+    0 0 28px -12px var(--atl-accent-glow);
+
+  --atl-shadow-floating:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+    0 16px 40px rgba(0, 0, 0, 0.82);
+
+  --atl-shadow-lens:
+    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.08),
+    0 4px 18px rgba(0, 0, 0, 0.52),
+    0 0 18px -4px var(--atl-accent-glow);
+
+  --atl-shadow-cta:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.75),
+    0 8px 24px -6px var(--atl-accent-glow-strong);
+}

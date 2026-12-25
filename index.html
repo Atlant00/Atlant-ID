@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#000000" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="ATLANT ID" />
+    <title>ATLANT ID</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+    <link rel="apple-touch-icon" href="./assets/icon.svg" />
+    <link
+      rel="stylesheet"
+      href="./releases/v1.0.0/atlant-id.css"
+      integrity="sha384-ETs+j2SRMyT1CFOaObR4o2FFfHsab1hAznKAjTQvY/TmxtqSQCxYkoz8VWmsst0H"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="modulepreload"
+      href="./releases/v1.0.0/atlant-id.js"
+      integrity="sha384-9ncKRwKrX5HFznVrSlZ/jLSUBBghV/M/kDi+L965AN3ic2RTS55a3SNeIWwLTOxu"
+      crossorigin="anonymous"
+    />
+  </head>
+  <body>
+    <div class="atl-ambient-bg" aria-hidden="true"></div>
+    <div id="app"></div>
+
+    <script>
+      window.__ATLANT_CONFIG__ = Object.assign(
+        {
+          appId: "id",
+          version: "1.0.0",
+          basePath: new URL("./", window.location.href).pathname,
+          supabaseUrl: "",
+          supabaseAnonKey: ""
+        },
+        window.__ATLANT_CONFIG__ || {}
+      );
+    </script>
+
+    <script type="module">
+      import { mountAtlantPortal } from "./releases/v1.0.0/atlant-id.js";
+
+      async function bootstrap() {
+        const cfg = window.__ATLANT_CONFIG__ || {};
+        let createClientFn = null;
+
+        if (cfg.supabaseUrl && cfg.supabaseAnonKey) {
+          const mod = await import("https://esm.sh/@supabase/supabase-js@2");
+          createClientFn = mod.createClient;
+        }
+
+        await mountAtlantPortal({
+          root: document.getElementById("app"),
+          config: cfg,
+          createClientFn
+        });
+      }
+
+      bootstrap();
+    </script>
+  </body>
+</html>

@@ -117,13 +117,13 @@ export function toDecimalString(money) {
   return `${sign}${str.slice(0, splitIdx)}.${str.slice(splitIdx)}`;
 }
 
-export function formatMoney(money, { locale = "ru-RU", showSymbol = true, trimZeroDecimals = false } = {}) {
+export function formatMoney(money, { locale = "ru-RU", showSymbol = true, trimZeroDecimals = true } = {}) {
   const decimalStr = toDecimalString(money);
   const [intPart, fracPart = ""] = decimalStr.replace("-", "").split(".");
   const sign = money.amount < 0n ? "−" : "";
-  const groupedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, "\u00A0");
+  const groupedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   const hideFrac = trimZeroDecimals && (!fracPart || /^0+$/.test(fracPart));
-  const sep = locale.startsWith("ru") ? "," : ".";
+  const sep = ".";
   const numPart = money.minorUnits > 0 && !hideFrac ? `${groupedInt}${sep}${fracPart}` : groupedInt;
   if (!showSymbol) return `${sign}${numPart}`;
 

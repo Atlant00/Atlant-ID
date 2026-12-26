@@ -22,3 +22,7 @@ node scripts/build-release.mjs
 ## Контрольные суммы v1.0.0 (SRI SHA-384)
 - `releases/v1.0.0/atlant-id.css`: `sha384-ETs+j2SRMyT1CFOaObR4o2FFfHsab1hAznKAjTQvY/TmxtqSQCxYkoz8VWmsst0H`
 - `releases/v1.0.0/atlant-id.js`: `sha384-9ncKRwKrX5HFznVrSlZ/jLSUBBghV/M/kDi+L965AN3ic2RTS55a3SNeIWwLTOxu`
+
+## Формы добавления и редактирования
+
+[Эталон редактора ATLANT](ui-kit/editor/README.md) применяется в Finance и CRM. Для новых форм используйте центрированный редактор с выбором параметров до ввода текста. Модуль modal-sheet остаётся доступен для информационных окон и подтверждений.

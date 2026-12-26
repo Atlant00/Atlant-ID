@@ -1,7 +1,7 @@
-import { initAtlantServiceWorker } from "./src/core/sw-kit.js";
+import { initAtlantServiceWorker } from "./sw-kit.js";
 
 const APP_ID = "id";
-const VERSION = "1.0.0";
+const VERSION = "1.0.1";
 const BASE_PATH = new URL("./", self.location.href).pathname;
 
 initAtlantServiceWorker({
@@ -12,10 +12,10 @@ initAtlantServiceWorker({
     `${BASE_PATH}`,
     `${BASE_PATH}index.html`,
     `${BASE_PATH}manifest.webmanifest`,
-    `${BASE_PATH}assets/icon.svg`,
-    `${BASE_PATH}src/core/sw-kit.js`,
-    `${BASE_PATH}releases/v${VERSION}/atlant-id.css`,
-    `${BASE_PATH}releases/v${VERSION}/atlant-id.js`,
-    `${BASE_PATH}releases/v${VERSION}/version.json`
+    `${BASE_PATH}icon.svg`,
+    `${BASE_PATH}sw-kit.js`,
+    `${BASE_PATH}atlant-id.css`,
+    `${BASE_PATH}atlant-id.js`,
+    `${BASE_PATH}version.json`, `${BASE_PATH}silver.css`, `${BASE_PATH}atlant-streak.js`
   ]
 });

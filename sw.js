@@ -1,7 +1,7 @@
 import { initAtlantServiceWorker } from "./sw-kit.js";
 
 const APP_ID = "id";
-const VERSION = "1.0.1";
+const VERSION = "1.0.2";
 const BASE_PATH = new URL("./", self.location.href).pathname;
 
 initAtlantServiceWorker({

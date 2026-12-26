@@ -1,9 +1,0 @@
-.atl-page-header atlant-streak{display:inline-flex;font-size:.81rem;align-self:center;gap:7px;align-items:center;padding:7px 12px;border-radius:20px;border:1px solid #fff3;background:#ffffff09;color:#fff}
-atlant-streak{display:inline-flex;align-items:center;justify-content:center;gap:5px;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1;font-weight:620;vertical-align:middle}
-atlant-streak svg{width:18px;height:20px;flex:none;filter:drop-shadow(0 0 5px #ffffff57)}
-
-.atl-auth-screen{background:radial-gradient(ellipse at 50% 6%,#fff2,transparent 34%),radial-gradient(#fff1 .7px, transparent .9px) center/19px 19px,#000}
-.atl-auth-card.atl-glass{background:radial-gradient(ellipse at left top,#fff4,transparent 32%),radial-gradient(ellipse at right bottom,#fff3,transparent 29%),#ffffff08;border:1px solid #ffffff36;box-shadow:inset 0 1px 0 #ffffff60,0 16px 52px #000b;border-radius:38px;backdrop-filter:blur(30px) grayscale(1);-webkit-backdrop-filter:blur(30px) grayscale(1)}
-.atl-auth-card .atl-input-wrap{background:#ffffff09;border:1px solid #ffffff24;border-radius:40px}
-.atl-auth-card .atl-input-wrap__action{background:#fafafa;color:#080808;box-shadow:0 0 18px #fff3}
-.atl-auth-card .atl-oauth-row{display:none}

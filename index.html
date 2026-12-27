@@ -12,6 +12,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="ATLANT ID" />
     <title>ATLANT ID</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
     <link rel="apple-touch-icon" href="./icon.svg" />
@@ -27,18 +28,21 @@
       integrity="sha384-9ncKRwKrX5HFznVrSlZ/jLSUBBghV/M/kDi+L965AN3ic2RTS55a3SNeIWwLTOxu"
       crossorigin="anonymous"
     />
-  <link rel="stylesheet" href="./silver.css">
+    <link rel="modulepreload" href="./portal-app.js" />
+    <link rel="modulepreload" href="./nav-lens.js" />
+    <link rel="modulepreload" href="./sw-kit.js" />
+    <link rel="stylesheet" href="./silver.css">
   </head>
   <body>
     <div class="atl-ambient-bg" aria-hidden="true"></div>
-    <div id="app"></div>
+    <div id="app"><p role="status" style="padding:24px;color:#e8eef5">Открываем ATLANT ID…</p></div>
     <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
 
     <script>
       window.__ATLANT_CONFIG__ = Object.assign(
         {
           appId: "id",
-          version: "1.0.0",
+          version: "1.0.3",
           basePath: new URL("./", window.location.href).pathname,
           supabaseUrl: "https://oxincivuxcponxqissca.supabase.co",
           supabaseAnonKey: "sb_publishable_PjA_QsX7_b1NrXcQlOgjmw_brR5m_ZL"
@@ -48,7 +52,7 @@
     </script>
 
     <script type="module">
-      import { mountAtlantPortal } from "./atlant-id.js";
+      import { mountAtlantPortal } from "./portal-app.js";
 
       async function bootstrap() {
         const cfg = window.__ATLANT_CONFIG__ || {};
@@ -67,15 +71,8 @@
       }
 
       const app=document.getElementById('app');
-      const watch=new MutationObserver(()=>{
-        const head=app.querySelector('.atl-page-header');
-        if(head && !head.querySelector('atlant-streak')){
-          const activity=document.createElement('atlant-streak');
-          head.append(activity);
-        }
-      });
-      watch.observe(app,{childList:true,subtree:true});
+
       bootstrap().catch(err=>{app.textContent=err.message});
     </script>
-  <script src="./atlant-streak.js" data-auth="atlant-id-auth-v2"></script></body>
+  <script defer src="./atlant-streak.js" data-auth="atlant-id-auth-v2"></script></body>
 </html>

@@ -24,6 +24,7 @@ export function initAtlantServiceWorker({ appId, version, basePath = "/", precac
   const staticCache = buildCacheName(appId, version, "static");
   const normalizedBase = basePath.endsWith("/") ? basePath : `${basePath}/`;
   const offlineFallbackUrl = `${normalizedBase}index.html`;
+  const shell = new Set(precacheUrls);
 
   self.addEventListener("install", (event) => {
     event.waitUntil(
@@ -60,33 +61,12 @@ export function initAtlantServiceWorker({ appId, version, basePath = "/", precac
     if (url.origin !== self.location.origin) return;
     if (!url.pathname.startsWith(normalizedBase)) return;
 
-    if (request.mode === "navigate") {
-      event.respondWith(
-        fetch(request)
-          .then((response) => {
-            if (response.ok) {
-              const copy = response.clone();
-              caches.open(staticCache).then((cache) => cache.put(offlineFallbackUrl, copy));
-            }
-            return response;
-          })
-          .catch(() => caches.match(offlineFallbackUrl))
-      );
-      return;
-    }
-
-    event.respondWith(
-      caches.open(staticCache).then(async (cache) => {
-        const cached = await cache.match(request);
-        const networkPromise = fetch(request)
-          .then((response) => {
-            if (response && response.ok && response.type === "basic") cache.put(request, response.clone());
-            return response;
-          })
-          .catch(() => null);
-        return cached || (await networkPromise) || new Response("Offline", { status: 503 });
-      })
-    );
+    // Serve HTML and modules from the same installed release. Do not persist query strings.
+    const path = url.pathname === normalizedBase ? offlineFallbackUrl : url.pathname;
+    if (!shell.has(path) || (url.search && request.mode !== "navigate")) return;
+    event.respondWith(caches.open(staticCache).then(async cache =>
+      (await cache.match(path)) || fetch(request)
+    ));
   });
 }
 
@@ -95,8 +75,10 @@ export async function registerAtlantServiceWorker({ swPath = "sw.js", basePath =
   const normalizedBase = basePath.endsWith("/") ? basePath : `${basePath}/`;
   const scriptUrl = `${normalizedBase}${swPath.replace(/^\/+/, "")}`;
 
+  let controlled = !!navigator.serviceWorker.controller;
   let reloading = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!controlled) { controlled = true; return; }
     if (reloading || updateGuard?.isBusy()) return;
     reloading = true;
     window.location.reload();

@@ -1,4 +1,4 @@
-import { createIcon } from "./icons.js";
+import { createIcon } from "./atlant-id.js";
 
 function isReducedMotion() {
   return (
@@ -102,50 +102,57 @@ export function mountNavLens(container, { items = [], activeId = null, onSelect 
     if (emit && changed) onSelect?.(items[activeIdx].id, items[activeIdx], activeIdx);
   };
 
-  const indexFromClientX = (clientX) => {
-    const rect = track.getBoundingClientRect();
-    const localX = Math.max(0, Math.min(rect.width - 1, clientX - rect.left));
-    return Math.min(items.length - 1, Math.max(0, Math.floor(localX / slotWidth)));
-  };
+  let left = 0, pointerX = 0, dragFrame = 0;
+  const indexFromClientX = x => Math.max(0, Math.min(items.length - 1, Math.floor((x - left) / slotWidth)));
 
-  track.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0 && e.pointerType === "mouse") return;
+  const paintDrag = () => {
+    dragFrame = 0;
+    if (!isDragging || !dragMoved) return;
+    currentX = Math.max(0, Math.min(slotWidth * (items.length - 1), pointerX - left - slotWidth * .5));
+    lens.style.transform = "translate3d(" + currentX.toFixed(2) + "px,0,0) scale(1.03)";
+    const next = indexFromClientX(pointerX);
+    if (dragPreviewIdx !== next) {
+      dragPreviewIdx = next;
+      updateAria(next);
+    }
+  };
+  track.addEventListener("pointerdown", e => {
+    if (!e.isPrimary || e.button !== 0 || isDragging) return;
+    const rect = track.getBoundingClientRect();
+    if (!rect.width) return;
+    left = rect.left;
+    slotWidth = rect.width / items.length;
     pointerId = e.pointerId;
     isDragging = true;
     dragMoved = false;
     dragStartX = e.clientX;
     dragPreviewIdx = activeIdx;
+    velocity = 0;
     track.setPointerCapture?.(pointerId);
   });
-
-  track.addEventListener("pointermove", (e) => {
+  track.addEventListener("pointermove", e => {
     if (!isDragging || e.pointerId !== pointerId) return;
-    if (Math.abs(e.clientX - dragStartX) > 6) dragMoved = true;
-    const rect = track.getBoundingClientRect();
-    const maxOffset = Math.max(0, rect.width - slotWidth);
-    currentX = Math.max(0, Math.min(maxOffset, e.clientX - rect.left - slotWidth * 0.5));
-    lens.style.transform = `translate3d(${currentX.toFixed(2)}px, 0, 0) scale(1.03)`;
-    const nextPreview = indexFromClientX(e.clientX);
-    if (nextPreview !== dragPreviewIdx) {
-      dragPreviewIdx = nextPreview;
-      updateAria(dragPreviewIdx);
-      onSelect?.(items[dragPreviewIdx].id, items[dragPreviewIdx], dragPreviewIdx);
-      activeIdx = dragPreviewIdx;
-    }
+    pointerX = e.clientX;
+    if (Math.abs(pointerX - dragStartX) > 6) dragMoved = true;
+    if (dragMoved && !dragFrame) dragFrame = requestAnimationFrame(paintDrag);
   });
-
-  const finishPointer = (e, cancelled = false) => {
-    if (!isDragging || (pointerId !== null && e.pointerId !== pointerId)) return;
+  const finishPointer = e => {
+    if (!isDragging || e.pointerId !== pointerId) return;
     isDragging = false;
-    track.releasePointerCapture?.(pointerId);
     pointerId = null;
-    if (cancelled) { animateToIndex(activeIdx, false); return; }
-    animateToIndex(dragMoved ? dragPreviewIdx : indexFromClientX(e.clientX), true);
+    if (dragFrame) cancelAnimationFrame(dragFrame);
+    dragFrame = 0;
+    const commit = e.type === "pointerup";
+    animateToIndex(commit ? indexFromClientX(e.clientX) : activeIdx, commit);
   };
-
-  track.addEventListener("pointerup", (e) => finishPointer(e, false));
-  track.addEventListener("pointercancel", (e) => finishPointer(e, true));
-
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+    track.addEventListener(type, finishPointer);
+  }
+  // Pointer releases are handled above. A keyboard click has no pointer sequence.
+  track.addEventListener("click", e => {
+    const button = e.target.closest("button[data-index]");
+    if (button && e.detail === 0) animateToIndex(Number(button.dataset.index), true);
+  });
   const onResize = () => measure();
   window.addEventListener("resize", onResize);
   updateAria(activeIdx);
@@ -159,6 +166,7 @@ export function mountNavLens(container, { items = [], activeId = null, onSelect 
     },
     destroy() {
       if (rafId) window.cancelAnimationFrame(rafId);
+      if (dragFrame) cancelAnimationFrame(dragFrame);
       window.removeEventListener("resize", onResize);
       nav.remove();
     }

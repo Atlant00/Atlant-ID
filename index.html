@@ -13,6 +13,7 @@
     <meta name="apple-mobile-web-app-title" content="ATLANT ID" />
     <title>ATLANT ID</title>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
     <link rel="apple-touch-icon" href="./icon.svg" />
@@ -28,21 +29,23 @@
       integrity="sha384-9ncKRwKrX5HFznVrSlZ/jLSUBBghV/M/kDi+L965AN3ic2RTS55a3SNeIWwLTOxu"
       crossorigin="anonymous"
     />
+    <link rel="modulepreload" href="./index.js" />
     <link rel="modulepreload" href="./portal-app.js" />
+    <link rel="modulepreload" href="./account-number.js" />
+    <link rel="modulepreload" href="./profile-view.js" />
     <link rel="modulepreload" href="./nav-lens.js" />
     <link rel="modulepreload" href="./sw-kit.js" />
     <link rel="stylesheet" href="./silver.css">
   </head>
   <body>
     <div class="atl-ambient-bg" aria-hidden="true"></div>
-    <div id="app"><p role="status" style="padding:24px;color:#e8eef5">Открываем ATLANT ID…</p></div>
-    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+    <div id="app"></div>
 
     <script>
       window.__ATLANT_CONFIG__ = Object.assign(
         {
           appId: "id",
-          version: "1.0.3",
+          version: "1.0.4",
           basePath: new URL("./", window.location.href).pathname,
           supabaseUrl: "https://oxincivuxcponxqissca.supabase.co",
           supabaseAnonKey: "sb_publishable_PjA_QsX7_b1NrXcQlOgjmw_brR5m_ZL"
@@ -52,7 +55,7 @@
     </script>
 
     <script type="module">
-      import { mountAtlantPortal } from "./portal-app.js";
+      import { mountAtlantPortal } from "./index.js";
 
       async function bootstrap() {
         const cfg = window.__ATLANT_CONFIG__ || {};

@@ -1,25 +1,8 @@
-import { getConfig, resolvePath } from "../core/config.js";
+import { getConfig, resolvePath } from "./atlant-id.js";
 
 const ALLOWED_OAUTH_PROVIDERS = new Set(["apple", "google"]);
 
-export function formatAtlantId(user) {
-  if (!user?.id) return "";
-  const handle = user.user_metadata?.atlant_handle || user.user_metadata?.username;
-  if (typeof handle === "string" && handle.trim()) {
-    return `@${handle.trim().replace(/^@+/, "")}`;
-  }
-  const compact = String(user.id).replace(/-/g, "").slice(0, 6).toUpperCase();
-  return `ATL-${compact}`;
-}
-
-export function getUserDisplayName(user) {
-  if (!user) return "";
-  const meta = user.user_metadata || {};
-  const candidate = meta.full_name || meta.name || meta.display_name;
-  if (typeof candidate === "string" && candidate.trim()) return candidate.trim();
-  if (typeof user.email === "string" && user.email.includes("@")) return user.email.split("@")[0];
-  return formatAtlantId(user);
-}
+export { formatAtlantId, getUserDisplayName } from "./account-number.js";
 
 export function createSupabaseAuthOptions(basePath) {
   return {

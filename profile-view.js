@@ -1,6 +1,5 @@
-import { getLiteModePreference, setLiteMode } from "../core/config.js";
-import { sanitizeFilename, sanitizeUrl } from "../core/sanitize.js";
-import { formatAtlantId, getUserDisplayName } from "./session-manager.js";
+import { getLiteModePreference, setLiteMode, sanitizeFilename, sanitizeUrl } from "./atlant-id.js";
+import { getUserDisplayName, accountNumber } from "./account-number.js";
 
 const SYNC_LABELS = {
   synced: "Синхронизировано",
@@ -92,7 +91,7 @@ function showUnsyncedLogoutDialog({ pendingCount, onExport, onLockAndSignOut }) 
 
 export function mountProfileView(
   container,
-  { sessionManager, syncEngine = null, store = null, updateGuard = null, domainMetrics = [], customSections = [], onNotify = null, onSignedOut = null } = {}
+  { sessionManager, registration = null, syncEngine = null, store = null, updateGuard = null, domainMetrics = [], customSections = [], onNotify = null, onSignedOut = null } = {}
 ) {
   const root = document.createElement("div");
   root.style.cssText = "display:flex;flex-direction:column;gap:16px;";
@@ -103,7 +102,8 @@ export function mountProfileView(
 
   const user = sessionManager?.getUser?.();
   const displayName = getUserDisplayName(user) || "Аккаунт ATLANT";
-  const atlantId = formatAtlantId(user) || "—";
+  const source = registration || accountNumber(sessionManager?.client, user);
+  let atlantId = "";
   const avatarUrl = sanitizeUrl(user?.user_metadata?.avatar_url || "", { allowRelative: false });
 
   const hero = document.createElement("section");
@@ -130,12 +130,21 @@ export function mountProfileView(
   idPill.type = "button";
   idPill.className = "atl-chip";
   idPill.setAttribute("aria-label", "Скопировать ATLANT ID");
-  idPill.innerHTML = `<span class="atl-tabular">${atlantId}</span>
+  idPill.innerHTML = `<span class="atl-tabular" data-account-number></span>
     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" aria-hidden="true">
       <rect x="9" y="9" width="11" height="11" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
       <path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
     </svg>`;
+  const idText = idPill.querySelector("[data-account-number]");
+  const unsubscribeNumber = source.subscribe(label => {
+    atlantId = label;
+    idText.textContent = label || "ATLANT ID";
+    idPill.disabled = !label;
+    idPill.querySelector("svg").style.display = label ? "" : "none";
+    idPill.setAttribute("aria-label", label ? "Скопировать ATLANT ID" : "Номер аккаунта пока недоступен");
+  });
   idPill.addEventListener("click", async () => {
+    if (!atlantId) return;
     try {
       await navigator.clipboard.writeText(atlantId);
       onNotify?.({ type: "success", message: "ATLANT ID скопирован" });
@@ -296,7 +305,13 @@ export function mountProfileView(
   }
 
   return {
+    refresh() {
+      liteSwitch.setAttribute("aria-checked", String(getLiteModePreference()));
+      if (!atlantId) source.refresh();
+    },
     destroy() {
+      unsubscribeNumber();
+      if (!registration) source.destroy();
       unsubSync?.();
       unsubGuard?.();
       root.remove();

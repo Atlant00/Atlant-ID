@@ -1,7 +1,9 @@
 // Use the pinned UI kit. Keep the portal and its input handlers independently updateable.
-import { configureAtlant, getConfig, getLiteModePreference, initLiteMode, resolvePath, setLiteMode, initViewportKeyboard, AtlantIDBStore, UpdateGuard, playIntroEarth, SessionManager, formatAtlantId, mountAuthScreen, mountProfileView, createIcon, createButton, createGlassCard, createListItem, createSwitch, createEmptyState, createLoadingState, createToastManager } from "./atlant-id.js";
+import { configureAtlant, getConfig, getLiteModePreference, initLiteMode, resolvePath, setLiteMode, initViewportKeyboard, AtlantIDBStore, UpdateGuard, SessionManager, mountAuthScreen, createIcon, createButton, createGlassCard, createListItem, createSwitch, createEmptyState, createLoadingState, createToastManager } from "./atlant-id.js";
 import { registerAtlantServiceWorker } from "./sw-kit.js";
 import { mountNavLens } from "./nav-lens.js";
+import { mountProfileView } from "./profile-view.js";
+import { accountNumber } from "./account-number.js";
 
 const PORTAL_TABS = [
   { id: "apps", label: "Приложения", icon: "grid" },
@@ -13,8 +15,7 @@ export async function mountAtlantPortal({
   root = document.getElementById("app"),
   config = {},
   supabaseClient = null,
-  createClientFn = null,
-  skipIntro = false
+  createClientFn = null
 } = {}) {
   if (!root) throw new Error("Portal mount root element not found");
 
@@ -35,13 +36,6 @@ export async function mountAtlantPortal({
     updateGuard
   }).catch(() => {});
 
-  let intro = !skipIntro && !getLiteModePreference() && !new URL(location.href).searchParams.has("code");
-  try {
-    intro = intro && !sessionStorage.getItem("atlant:id:intro");
-    if (intro) sessionStorage.setItem("atlant:id:intro", "1");
-  } catch { /* Private storage may be unavailable. */ }
-  if (intro) playIntroEarth({ durationMs: 1400, subtitle: "ID" });
-
   const sessionManager = new SessionManager({
     supabaseClient,
     createClientFn,
@@ -55,12 +49,15 @@ export async function mountAtlantPortal({
   let navHandle = null;
   let authHandle = null;
   let profileHandle = null;
+  let registration = null;
 
   const teardownViews = () => {
     authHandle?.destroy();
     authHandle = null;
     profileHandle?.destroy();
     profileHandle = null;
+    registration?.destroy();
+    registration = null;
     navHandle?.destroy();
     navHandle = null;
   };
@@ -117,7 +114,6 @@ export async function mountAtlantPortal({
     header.appendChild(document.createElement("atlant-streak"));
     mainEl.appendChild(header);
 
-    const user = sessionManager.getUser();
     const heroCard = createGlassCard({ variant: "hero" });
     heroCard.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;";
     const heroInfo = document.createElement("div");
@@ -128,9 +124,11 @@ export async function mountAtlantPortal({
     });
     const heroId = Object.assign(document.createElement("span"), {
       className: "atl-tabular",
-      textContent: formatAtlantId(user) || "ATLANT ID",
+      textContent: "ATLANT ID",
       style: "font-size:1.25rem;font-weight:600;color:var(--atl-accent-pure);"
     });
+    heroId.setAttribute("data-account-number", "");
+    registration.subscribe(label => { heroId.textContent = label || "ATLANT ID"; });
     heroInfo.append(heroLabel, heroId);
     heroCard.append(heroInfo, createIcon("infinity", { size: 32 }));
     mainEl.appendChild(heroCard);
@@ -177,7 +175,7 @@ export async function mountAtlantPortal({
 
     const appsCount = (getConfig().ecosystem || []).length;
     profileHandle = mountProfileView(slot, {
-      sessionManager,
+      sessionManager, registration,
       store: activeStore,
       updateGuard,
       domainMetrics: [
@@ -282,7 +280,8 @@ export async function mountAtlantPortal({
     activeStore?.close();
     activeStore = null;
     sessionManager.setSyncContext({ store: null, syncEngine: null });
-    root.replaceChildren(createLoadingState({ label: "Открываем профиль…" }));
+    root.replaceChildren();
+    registration = accountNumber(sessionManager.client, user);
     const store = new AtlantIDBStore({ appId: getConfig().appId, userId: user.id });
     await store.open().catch(() => {});
     if (epoch !== generation || sessionManager.getUser()?.id !== user.id) {
@@ -293,17 +292,23 @@ export async function mountAtlantPortal({
     sessionManager.setSyncContext({ store, syncEngine: null });
 
     const shell = document.createElement("main");
-    shell.className = "atl-app-shell atl-anim-fade-in";
+    shell.className = "atl-app-shell";
 
     const screenMount = document.createElement("div");
     screenMount.style.cssText = "display:flex;flex-direction:column;flex:1;";
     shell.appendChild(screenMount);
     root.replaceChildren(shell);
 
-    // Keep the two stable views scoped to this session. Settings reflect the live update state.
+    // Only invalidate the settings view when one of its displayed values changes.
+    let settingsKey = "";
     const panels = new Map();
     const renderActiveScreen = () => {
-      if (!panels.has(activeTab) || activeTab === "settings") {
+      if (activeTab === "settings") {
+        const key = String(getLiteModePreference()) + ":" + updateGuard.getSnapshot().hasUpdate;
+        if (key !== settingsKey) panels.delete("settings");
+        settingsKey = key;
+      }
+      if (!panels.has(activeTab)) {
         const panel = document.createElement("div");
         panel.style.display = "contents";
         if (activeTab === "apps") renderAppsTab(panel);
@@ -311,6 +316,7 @@ export async function mountAtlantPortal({
         else renderSettingsTab(panel);
         panels.set(activeTab, panel);
       }
+      if (activeTab === "profile") profileHandle.refresh();
       screenMount.replaceChildren(panels.get(activeTab));
     };
 
@@ -338,7 +344,9 @@ export async function mountAtlantPortal({
     };
   }
 
-  root.replaceChildren(createLoadingState({ label: "Проверка сессии ATLANT ID…" }));
+  const loading = setTimeout(() => {
+    if (!root.firstChild) root.replaceChildren(createLoadingState({ label: "Проверка сессии ATLANT ID…" }));
+  }, 350);
 
   try {
     await sessionManager.init();
@@ -346,10 +354,14 @@ export async function mountAtlantPortal({
     toast.show({ message: err?.message || "Ошибка инициализации сессии", type: "error" });
   }
 
+  clearTimeout(loading);
   const unsubSession = sessionManager.subscribe(({ session, event }) => {
     const id = session?.user?.id;
     if (!id) return renderAuth();
-    if (id === renderedUser && event !== "USER_UPDATED") return;
+    if (id === renderedUser && event !== "USER_UPDATED") {
+      if (event === "TOKEN_REFRESHED") registration?.refresh();
+      return;
+    }
     if (id !== renderedUser) activeTab = "apps";
     renderedUser = id;
     renderPortalShell().catch(error => {
